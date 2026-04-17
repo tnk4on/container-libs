@@ -28,11 +28,6 @@ func systemdCreate(resources *cgroups.Resources, path string, c *systemdDbus.Con
 
 	var lastError error
 	for i := range 2 {
-		//nolint:prealloc // calculating the size here is too complicated
-		properties := []systemdDbus.Property{
-			systemdDbus.PropDescription("cgroup " + name),
-			systemdDbus.PropWants(slice),
-		}
 		pMap := map[string]bool{
 			"DefaultDependencies": false,
 			"MemoryAccounting":    true,
@@ -43,18 +38,24 @@ func systemdCreate(resources *cgroups.Resources, path string, c *systemdDbus.Con
 			pMap["Delegate"] = true
 		}
 
+		uMap, sMap, bMap, iMap, structMap, err := resourcesToProps(resources)
+		if err != nil {
+			lastError = err
+			continue
+		}
+
+		properties := make([]systemdDbus.Property, 0, 2+len(pMap)+len(uMap)+len(sMap)+len(bMap)+len(iMap)+len(structMap))
+		properties = append(properties,
+			systemdDbus.PropDescription("cgroup "+name),
+			systemdDbus.PropWants(slice),
+		)
+
 		for k, v := range pMap {
 			p := systemdDbus.Property{
 				Name:  k,
 				Value: dbus.MakeVariant(v),
 			}
 			properties = append(properties, p)
-		}
-
-		uMap, sMap, bMap, iMap, structMap, err := resourcesToProps(resources)
-		if err != nil {
-			lastError = err
-			continue
 		}
 		for k, v := range uMap {
 			p := systemdDbus.Property{

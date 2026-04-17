@@ -289,13 +289,15 @@ func defaultMachineConfig() MachineConfig {
 		cpus = 1
 	}
 	return MachineConfig{
-		CPUs:     uint64(cpus),
-		DiskSize: 100,
-		Image:    "docker://quay.io/podman/machine-os",
-		Memory:   2048,
-		User:     getDefaultMachineUser(),
-		Volumes:  configfile.NewSlice(getDefaultMachineVolumes()),
-		Rosetta:  true,
+		CPUs:         uint64(cpus),
+		DiskSize:     100,
+		Image:        "docker://quay.io/podman/machine-os",
+		Memory:       2048,
+		User:         getDefaultMachineUser(),
+		Volumes:      configfile.NewSlice(getDefaultMachineVolumes()),
+		Rosetta:      true,
+		FEXCodeCache: true,
+		FEXEmu:       true,
 	}
 }
 

@@ -115,12 +115,13 @@ func RunUnderSystemdScope(pid int, slice string, unitName string) error {
 		}
 	}
 	defer conn.Close()
-	properties := []systemdDbus.Property{
+	properties := make([]systemdDbus.Property, 0, 4)
+	properties = append(properties,
 		systemdDbus.PropSlice(slice),
 		newProp("PIDs", []uint32{uint32(pid)}),
 		newProp("Delegate", true),
 		newProp("DefaultDependencies", false),
-	}
+	)
 	ch := make(chan string)
 	_, err = conn.StartTransientUnitContext(context.Background(), unitName, "replace", properties, ch)
 	if err != nil {
