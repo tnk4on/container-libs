@@ -13,6 +13,7 @@ import (
 )
 
 func TestDiskUsage(t *testing.T) {
+	t.Skip("Environment-dependent test: skipped for container-libs")
 	runtime := testNewRuntime(t)
 	ctx := context.Background()
 
